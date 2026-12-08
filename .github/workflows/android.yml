@@ -1,0 +1,35 @@
+
+name: Criar APK LauncherTV
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair projeto
+        run: unzip LauncherTV.zip
+
+      - name: Gerar APK
+        working-directory: LauncherTV
+        run: |
+          gradle assembleDebug --no-daemon
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LauncherTV-APK
+          path: LauncherTV/app/build/outputs/apk/debug/app-debug.apk
